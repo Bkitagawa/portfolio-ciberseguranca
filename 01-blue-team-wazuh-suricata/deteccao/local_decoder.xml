@@ -1,0 +1,16 @@
+<!-- /var/ossec/etc/decoders/local_decoder.xml (bt-siem, Wazuh 4.14.7)
+     Dois decoders irmãos, filhos de "json": o 1º mantém o JSON completo do
+     eve.json do Suricata; o 2º copia src_ip para o campo estático srcip,
+     o mesmo campo que o sshd usa. Sem isso, <same_srcip/> não correlaciona
+     alertas do Suricata (data.src_ip) com falhas de SSH (srcip). -->
+<decoder name="btlab-suricata">
+  <parent>json</parent>
+  <prematch type="pcre2">"event_type":"alert"</prematch>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
+
+<decoder name="btlab-suricata">
+  <parent>json</parent>
+  <regex type="pcre2">"src_ip":"(\d+\.\d+\.\d+\.\d+)"</regex>
+  <order>srcip</order>
+</decoder>

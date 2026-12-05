@@ -1,0 +1,13 @@
+<!-- Trechos de /var/ossec/etc/ossec.conf (bt-siem) -->
+
+<!-- em <global>: nunca bloquear o host de gestão nem o próprio SIEM -->
+<white_list>192.168.56.1</white_list>
+<white_list>192.168.56.10</white_list>
+
+<!-- o comando firewall-drop já existe por padrão -->
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>   <!-- age no agente que gerou o evento (bt-alvo) -->
+  <rules_id>100201</rules_id>
+  <timeout>600</timeout>       <!-- desbloqueio automático em 10 min -->
+</active-response>

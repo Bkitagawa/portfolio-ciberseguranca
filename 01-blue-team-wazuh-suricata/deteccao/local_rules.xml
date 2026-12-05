@@ -1,0 +1,37 @@
+<!-- /var/ossec/etc/rules/local_rules.xml (bt-siem, Wazuh 4.14.7) -->
+<group name="local,btlab,correlation,">
+
+  <rule id="100199" level="6">
+    <if_sid>86601</if_sid>
+    <srcip>0.0.0.0/0</srcip>
+    <description>BTLAB: Suricata alert de $(srcip): $(alert.signature)</description>
+    <mitre><id>T1046</id></mitre>
+    <group>btlab_scan,</group>
+  </rule>
+
+  <rule id="100200" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_srcip />
+    <description>BTLAB: 5+ falhas de SSH de $(srcip) em 120s</description>
+    <mitre><id>T1110</id></mitre>
+    <group>btlab_ssh_bruteforce,authentication_failures,</group>
+  </rule>
+
+  <rule id="100202" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5710</if_matched_sid>
+    <same_srcip />
+    <description>BTLAB: 5+ tentativas SSH com usuário inexistente de $(srcip) em 120s</description>
+    <mitre><id>T1110</id></mitre>
+    <group>btlab_ssh_bruteforce,authentication_failures,</group>
+  </rule>
+
+  <rule id="100201" level="12" timeframe="120">
+    <if_sid>100200, 100202</if_sid>
+    <if_matched_sid>100199</if_matched_sid>
+    <same_srcip />
+    <description>BTLAB: correlação scan (Suricata) + brute force SSH de $(srcip) em 120s</description>
+    <mitre><id>T1046</id><id>T1110</id></mitre>
+    <group>btlab_correlation,attack,</group>
+  </rule>
+
+</group>

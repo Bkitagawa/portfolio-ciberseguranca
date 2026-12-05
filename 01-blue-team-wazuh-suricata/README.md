@@ -57,11 +57,49 @@ Host Windows ── VMware Workstation · rede host-only 192.168.56.0/24 (sem ga
 3. **Validar:** verificação automatizada OK e hash da página igual ao baseline.
 4. **Coletar o lado do SIEM:** pacote com SHA-256 `4eadbc6c…e1cf`.
 
-## Melhoria defensiva proposta
+## Melhoria defensiva: implementada e testada (05/12/2026)
 
-Regra de correlação no Wazuh: **mesma origem com ≥ 1 alerta de varredura e ≥ 5 falhas de SSH em 120 s** eleva a severidade e aciona *active response* para bloquear o IP.
-Falso positivo esperado: scanner de inventário legítimo. Mitigação: allowlist da rede de gestão.
-Status: proposta; o teste nas VMs é o próximo passo.
+A melhoria proposta no relatório foi **implementada e testada com ataque real** nas mesmas VMs.
+
+**Regra:** mesma origem com ≥ 1 alerta do Suricata (varredura) **e** ≥ 5 falhas de SSH em 120 s gera o alerta **100201, nível 12** (MITRE T1046 + T1110), que aciona *active response* `firewall-drop` no alvo por 600 s. Configuração completa em [`deteccao/`](deteccao/).
+
+**O problema que impedia a correlação:** o sshd entrega o IP de origem no campo estático `srcip`, mas o Suricata entrega em `data.src_ip`. Com nomes diferentes, `<same_srcip/>` nunca casaria os dois eventos. Resolvi com um decoder local que copia `src_ip` para `srcip`, sem quebrar as regras padrão do Suricata (86600/86601).
+
+**Validação, em três camadas:**
+
+1. **Sintaxe:** `wazuh-analysisd -t` OK antes de cada restart do manager. Backups dos arquivos originais feitos antes da alteração.
+2. **Offline (`wazuh-logtest`):** scan + 5 falhas de senha disparam a 100201; scan + 5 usuários inexistentes também. **Controle negativo:** 5 falhas de uma origem sem scan param na 100200 (nível 10), sem a 100201.
+3. **Ataque real** da bt-sim (`.30`) contra a bt-alvo (`.20`), com o script de simulação do laboratório:
+
+| Horário (UTC) | Evento | Fonte | Rule ID | Tipo |
+|---------------|--------|-------|---------|------|
+| 21:20:04 | Varredura de portas a partir de .30 | Suricata → Wazuh | 86601 / 100199 | fato |
+| 21:20:04 a 21:20:20 | Falhas de SSH a partir de .30 | auth.log → Wazuh | 5760 / 5710 | fato |
+| 21:20:20 | **Correlação scan + brute force, nível 12** | Wazuh | **100201** | fato |
+| 21:20:20 | IP .30 bloqueado na bt-alvo (`firewall-drop`) | agente bt-alvo | 651 | fato |
+| 21:20:54 | `nc` da bt-sim para bt-alvo:22 dá timeout | teste manual | | fato |
+| 21:30:22 | Desbloqueio automático após 600 s | agente bt-alvo | 652 | fato |
+| 21:30:37 | `nc` da bt-sim para bt-alvo:22 volta a conectar | teste manual | | fato |
+
+**Tempo de detecção:** cerca de 16 s entre o primeiro alerta de varredura e a correlação. Um ensaio anterior, às 21:07, produziu o mesmo resultado (100201 + 651).
+
+**Falso positivo esperado:** scanner de inventário legítimo seguido de falhas de login. **Mitigação aplicada:** `white_list` do host de gestão (`.1`) e do SIEM (`.10`), que nunca são bloqueados.
+
+**Limites honestos:**
+
+- A regra foi testada contra o script do laboratório, não contra um atacante que espaça as tentativas além de 120 s. Um ataque lento passa abaixo do limiar, e isso pede uma regra complementar com janela maior.
+- A prova do bloqueio é o alerta 651/652 do agente mais o teste de conectividade. Não inspecionei o `iptables` da bt-alvo diretamente.
+
+**Evidências** (pacote local, com `SHA256SUMS`):
+
+| Arquivo | SHA-256 |
+|---------|---------|
+| `E0-linha-do-tempo.txt` | `f034553eb7a1fcdda112ed7685dba7fde8de3236ea9038817777945332115ef8` |
+| `E1-saida-script.txt` | `2cd067908b49e09e043f4a3b38b85c81ccd5a860449b69319da589a78f6b674f` |
+| `E2-alertas-100201-651.txt` | `6ec3fb7f1cd9d62efcd391df7f0b9f3bd5fb6a7420c407397e4210c78598e2d4` |
+| `E3-prova-bloqueio.txt` | `e67bfee66a65d2cf64a6b1919b4a48e7a60d51809a6beafed844f8a03a66b38a` |
+| `E4-prova-desbloqueio-652.txt` | `37f3191e9c743f16cb273cd2f7c9ff1b886004fb36f96fea0c2bc7da0c28e175` |
+| `E5-config-final.xml.txt` | `3752b238490fc4287bfa1fead04799de46432cc95a4602cede0b16f86ea20e7d` |
 
 ## O que aprendi
 
@@ -69,6 +107,8 @@ Status: proposta; o teste nas VMs é o próximo passo.
 - Preservar evidências com hash **antes** de conter é indispensável para a cadeia de custódia.
 - O baseline de hash da página provou tanto a adulteração quanto a recuperação.
 - Isolamento comprovado e snapshots são pré-requisito para ensaiar ataques com segurança.
+- Uma regra de correlação "no papel" pode estar quebrada por um detalhe de dados: aqui, o mesmo IP chegava com nomes de campo diferentes de cada fonte. Só o teste revelou isso.
+- Um teste sem controle negativo não prova nada. Mostrar que a regra **não** dispara sem o scan é tão importante quanto mostrar que ela dispara com ele.
 
 ## Arquivos
 

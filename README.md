@@ -8,7 +8,7 @@ Estudante de TI na FGV com foco em **operações de segurança (SOC/Blue Team)**
 
 | # | Projeto | O que demonstra | Ferramentas |
 |---|---------|-----------------|-------------|
-| 01 | [Detecção e resposta em servidor Linux](01-blue-team-wazuh-suricata/) | Telemetria, correlação de eventos, linha do tempo, MITRE ATT&CK, preservação de evidências, contenção e recuperação | Wazuh, Suricata, auditd, VMware |
+| 01 | [Detecção e resposta em servidor Linux](01-blue-team-wazuh-suricata/) | Telemetria, regra de correlação testada com ataque real, active response, linha do tempo, MITRE ATT&CK, preservação de evidências, contenção e recuperação | Wazuh, Suricata, auditd, VMware |
 | 02 | [Menor privilégio, firewall e análise de phishing](02-hardening-linux-firewall-phishing/) | Controle de acesso no Linux, firewall com log, análise de phishing e BEC | Ubuntu Server, iptables, ACL, sudoers |
 | 03 | [Rede corporativa segmentada](03-rede-corporativa-vlans/) | Plano de endereçamento, VLANs, roteamento inter-VLAN, NAT, SSH, monitoramento | Cisco IOS, Packet Tracer, Zabbix |
 
@@ -21,7 +21,7 @@ Estudante de TI na FGV com foco em **operações de segurança (SOC/Blue Team)**
 
 ## Em andamento
 
-- [ ] Teste da regra de correlação proposta no projeto 01
+- [x] Regra de correlação do projeto 01 implementada e testada com ataque real (scan + brute force → nível 12 → bloqueio automático)
 - [ ] Certificação: CompTIA Security+ / ISC2 CC
 - [ ] Home lab permanente com Wazuh e triagem de alertas assistida por LLM
 
