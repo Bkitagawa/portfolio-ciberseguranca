@@ -37,4 +37,4 @@ Regra: gateway sempre no último IP válido; servidores nos primeiros IPs da VLA
 
 ## O que aprendi
 
-_A preencher pelo autor._
+O laboratório oficial rodava no PNETLab, mas no meu notebook (Windows 11) a virtualização aninhada corrompia o ambiente e as VMs não subiam de forma estável. Em vez de travar, documentei o problema e migrei: os serviços (DHCP, DNS com BIND9 e FTP) foram configurados em um Ubuntu nativo, e a topologia com VLANs, roteamento inter-VLAN e SSH foi implementada no Cisco Packet Tracer. Aprendi a separar o que é requisito do projeto do que é limitação da ferramenta, e que documentar o porquê de uma troca de ambiente é tão importante quanto a configuração em si.

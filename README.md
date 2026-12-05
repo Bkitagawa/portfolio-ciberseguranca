@@ -25,6 +25,10 @@ Estudante de TI na FGV com foco em **operações de segurança (SOC/Blue Team)**
 - [ ] Certificação: CompTIA Security+ / ISC2 CC
 - [ ] Home lab permanente com Wazuh e triagem de alertas assistida por LLM
 
+## Uso de IA
+
+Usei o Claude (Anthropic) para organizar a documentação e publicar este repositório. A execução dos laboratórios, a coleta das evidências, a investigação e as conclusões são minhas. Os hashes SHA-256 dos relatórios, evidências e vídeo permitem verificar que os artefatos são os originais.
+
 ## Contato
 
-LinkedIn: _adicionar_
+[LinkedIn](https://www.linkedin.com/in/bruno-tavares-kitagawa/)
